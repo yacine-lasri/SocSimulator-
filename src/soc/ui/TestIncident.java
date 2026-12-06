@@ -30,6 +30,7 @@ public class TestIncident {
         Incident resolved = inProgress.toBuilder()
                 .status(IncidentStatus.RESOLVED)
                 .closedAt(LocalDateTime.now())
+                .resolutionNote("Connexion autorisee confirmee.")
                 .build();
 
         System.out.println("Original : " + incident.getStatus());

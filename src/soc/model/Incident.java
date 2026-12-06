@@ -13,6 +13,7 @@ public final class Incident {
     private final Severity severity;
     private final LocalDateTime openedAt;
     private final LocalDateTime closedAt;
+    private final String resolutionNote;
     private final Analyst analyst;
     private final List<Alert> alerts;
 
@@ -51,6 +52,14 @@ public final class Incident {
                     "An active incident must not have a closing date");
         }
 
+        if (status == IncidentStatus.RESOLVED
+                && (builder.resolutionNote == null || builder.resolutionNote.isBlank())) {
+            throw new IllegalArgumentException("Indique une raison de cloture.");
+        }
+        if (status != IncidentStatus.RESOLVED && builder.resolutionNote != null) {
+            throw new IllegalArgumentException("Un incident actif ne peut pas avoir de raison de cloture.");
+        }
+        this.resolutionNote = builder.resolutionNote;
         this.closedAt = builder.closedAt;
         this.analyst = builder.analyst;
         this.alerts = List.copyOf(builder.alerts);
@@ -80,6 +89,10 @@ public final class Incident {
         return closedAt;
     }
 
+    public String getResolutionNote() {
+        return resolutionNote;
+    }
+
     public Analyst getAnalyst() {
         return analyst;
     }
@@ -98,6 +111,7 @@ public final class Incident {
                 .severity(severity)
                 .openedAt(openedAt)
                 .closedAt(closedAt)
+                .resolutionNote(resolutionNote)
                 .analyst(analyst);
 
         for (Alert alert : alerts) {
@@ -114,6 +128,7 @@ public final class Incident {
         private Severity severity;
         private LocalDateTime openedAt = LocalDateTime.now();
         private LocalDateTime closedAt;
+        private String resolutionNote;
         private Analyst analyst;
         private final List<Alert> alerts = new ArrayList<>();
 
@@ -144,6 +159,11 @@ public final class Incident {
 
         public Builder closedAt(LocalDateTime closedAt) {
             this.closedAt = closedAt;
+            return this;
+        }
+
+        public Builder resolutionNote(String note) {
+            this.resolutionNote = note == null ? null : note.strip();
             return this;
         }
 
